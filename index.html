@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarea · Sujeto y Predicado — Escolaris</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --navy:#244b5a; --orange:#db6015; --yellow:#f7be00; --brick:#993921;
+    --ok:#2e7d32; --okbg:#e8f5e9; --bad:#b3261e; --badbg:#fdecea;
+    --ink:#1f2d34; --muted:#5b6b73; --line:#dfe6ea; --paper:#ffffff; --bg:#eef2f4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif; line-height:1.5; padding:18px 12px 60px}
+  .wrap{max-width:880px; margin:0 auto}
+  .header{background:var(--navy); border-radius:18px 18px 0 0; color:#fff; padding:22px 26px; position:relative; overflow:hidden}
+  .header::after{content:""; position:absolute; right:-40px; bottom:-50px; width:200px; height:120px; background:var(--orange); border-radius:50%; opacity:.95}
+  .brand{font-weight:800; letter-spacing:2px; font-size:14px; opacity:.92}
+  .brand b{color:var(--orange)}
+  .htitle{font-size:25px; font-weight:800; margin:6px 0 2px; position:relative; z-index:2}
+  .htitle span{color:var(--yellow)}
+  .hsub{font-size:14px; opacity:.9; position:relative; z-index:2}
+  .valor{position:absolute; top:20px; right:22px; z-index:3; background:var(--yellow); color:var(--navy); font-weight:800; padding:7px 14px; border-radius:999px; font-size:14px; box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  .sheet{background:var(--paper); border-radius:0 0 18px 18px; box-shadow:0 8px 26px rgba(36,75,90,.12); padding:24px}
+  .field label{display:block; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:4px}
+  .field input{width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:10px; font-size:15px; background:#fbfdfe}
+  .field input:focus{outline:none; border-color:var(--orange)}
+  .ex{border:1.5px solid var(--line); border-radius:14px; margin-top:22px; overflow:hidden}
+  .ex-head{display:flex; align-items:center; gap:12px; background:#f4f8fa; padding:14px 18px; border-bottom:1.5px solid var(--line)}
+  .ex-num{flex:none; width:34px; height:34px; border-radius:9px; background:var(--navy); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:16px}
+  .ex-title{font-weight:800; color:var(--navy); font-size:16px}
+  .ex-pts{margin-left:auto; font-size:12px; font-weight:700; color:var(--orange)}
+  .ex-body{padding:16px 18px}
+  .instr{font-size:14.5px; color:var(--ink); margin:0 0 12px}
+  .hintbox{background:#eef6f9; border-left:4px solid var(--navy); padding:8px 12px; border-radius:6px; font-size:13.5px; margin-bottom:12px}
+  .hintbox b{color:var(--orange)}
+  /* ---- Oración clicable ---- */
+  .sent{border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px; background:#fbfdfe}
+  .sent.ok{border-color:var(--ok); background:var(--okbg)}
+  .sent.bad{border-color:var(--bad); background:var(--badbg)}
+  .sletter{font-weight:800; color:var(--orange); margin-right:6px}
+  .chip{display:inline-block; padding:6px 9px; margin:3px 2px; border:1.5px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; font-size:15.5px; transition:.12s; user-select:none}
+  .chip:hover{border-color:var(--orange)}
+  .chip.sel{background:#fdeee3; border-color:var(--orange); color:var(--brick); font-weight:700}
+  .chip.cgood{background:#e8f5e9; border-color:var(--ok); color:#1b5e20; font-weight:700}
+  .chip.cbad{background:#fdecea; border-color:var(--bad); color:#b3261e; font-weight:700; text-decoration:line-through}
+  .chip.cmiss{border:2px dashed var(--ok); color:#1b5e20; font-weight:700}
+  .chip.cverb{text-decoration:underline; text-decoration-thickness:3px; text-decoration-color:var(--navy)}
+  .vrow{margin-top:8px}
+  .vrow span.vlbl{font-size:13px; font-weight:700; color:var(--muted)}
+  .vrow select{width:auto; min-width:150px; padding:7px 10px; border:1.5px solid var(--line); border-radius:8px; font-size:14px; background:#fff}
+  .vrow select:focus{outline:none; border-color:var(--navy)}
+  .sfb{font-size:12.5px; font-weight:700; margin-top:7px}
+  .sfb.ok{color:var(--ok)} .sfb.bad{color:var(--bad)}
+  /* ---- Acciones / resultado ---- */
+  .actions{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:26px}
+  .btn{border:none; border-radius:11px; padding:14px 24px; font-size:15.5px; font-weight:800; cursor:pointer; transition:.15s; box-shadow:0 3px 10px rgba(0,0,0,.12)}
+  .btn-grade{background:var(--orange); color:#fff}.btn-grade:hover{background:#c4540f}
+  .btn-png{background:var(--navy); color:#fff; display:none}.btn-png:hover{background:#1a3a47}
+  .btn-reset{background:#fff; color:var(--muted); border:1.5px solid var(--line)}
+  .fb{font-size:12.5px; font-weight:700; margin-top:10px}
+  .fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+  .result{display:none; margin-top:24px; border-radius:16px; overflow:hidden; border:2px solid var(--navy)}
+  .result-top{background:var(--navy); color:#fff; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px}
+  .score-big{font-size:34px; font-weight:800; line-height:1}
+  .score-big small{font-size:16px; opacity:.8}
+  .score-pct{font-size:14px; opacity:.9}
+  .result-body{background:#fff; padding:16px 22px}
+  .brk{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+  @media(max-width:560px){.brk{grid-template-columns:1fr}}
+  .brk-card{background:#f4f8fa; border-radius:10px; padding:10px; text-align:center}
+  .brk-card .n{font-weight:800; color:var(--navy); font-size:15px}
+  .brk-card .s{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.3px}
+  .brk-card .v{font-weight:800; color:var(--orange); font-size:18px; margin-top:3px}
+  .logro{margin-top:12px; font-weight:700; text-align:center; padding:8px; border-radius:8px}
+  .signature{margin-top:26px; text-align:right; color:var(--muted); font-size:13px; border-top:1px dashed var(--line); padding-top:10px}
+  .signature b{color:var(--navy)}
+  .note{font-size:12px; color:var(--muted); text-align:center; margin-top:8px}
+  /* ---- Reporte PNG ---- */
+  #report{position:fixed; left:-9999px; top:0; width:720px; background:#fff; font-family:'Segoe UI',Arial,sans-serif}
+  #report .r-head{background:var(--navy); color:#fff; padding:22px 28px; position:relative; overflow:hidden}
+  #report .r-head::after{content:""; position:absolute; right:-30px; bottom:-40px; width:160px; height:100px; background:var(--orange); border-radius:50%}
+  #report .r-brand{font-weight:800; letter-spacing:2px; font-size:13px}
+  #report .r-brand b{color:var(--orange)}
+  #report .r-title{font-size:21px; font-weight:800; margin-top:6px; position:relative; z-index:2}
+  #report .r-title span{color:var(--yellow)}
+  #report .r-info{padding:20px 28px 6px; display:flex; justify-content:space-between; font-size:14px}
+  #report .r-info b{color:var(--navy)}
+  #report .r-score{margin:8px 28px 0; background:#f4f8fa; border-radius:14px; padding:18px; text-align:center}
+  #report .r-score .big{font-size:46px; font-weight:800; color:var(--navy)}
+  #report .r-score .big small{font-size:22px; color:var(--muted)}
+  #report .r-score .pct{font-size:15px; color:var(--orange); font-weight:700}
+  #report table{width:calc(100% - 56px); margin:18px 28px; border-collapse:collapse; font-size:13.5px}
+  #report th{background:var(--navy); color:#fff; padding:9px 12px; text-align:left}
+  #report td{padding:9px 12px; border-bottom:1px solid var(--line)}
+  #report td:last-child,#report th:last-child{text-align:center; font-weight:700}
+  #report .r-logro{margin:0 28px 18px; padding:12px; border-radius:10px; text-align:center; font-weight:700}
+  #report .r-sign{margin:6px 28px 26px; text-align:right; font-size:13px; color:var(--muted); border-top:1px dashed var(--line); padding-top:10px}
+  #report .r-sign b{color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="valor">Valor: 4 puntos</div>
+    <div class="brand">ESCOL<b>A</b>RIS</div>
+    <div class="htitle">TAREA <span>·</span> SUJETO Y PREDICADO</div>
+    <div class="hsub">Comunicación y Lenguaje · Identificación del sujeto, el predicado y el verbo</div>
+  </div>
+
+  <div class="sheet">
+    <div class="field" style="margin-bottom:8px">
+      <label for="nombre">Nombre del estudiante</label>
+      <input id="nombre" type="text" placeholder="Escribe tu nombre completo">
+    </div>
+
+    <!-- EJERCICIO 1 -->
+    <div class="ex">
+      <div class="ex-head">
+        <div class="ex-num">1</div>
+        <div class="ex-title">Señala el sujeto</div>
+        <div class="ex-pts">1.5 puntos</div>
+      </div>
+      <div class="ex-body">
+        <p class="instr">Haz clic en la palabra o palabras que forman el <b>sujeto</b> de cada oración.</p>
+        <div class="hintbox"><b>Pista:</b> el sujeto es quien realiza la acción. Pregúntale al verbo <b>¿quién?</b> o <b>¿qué?</b></div>
+        <div id="ex1"></div>
+        <div class="fb" id="cnt1"></div>
+      </div>
+    </div>
+
+    <!-- EJERCICIO 2 -->
+    <div class="ex">
+      <div class="ex-head">
+        <div class="ex-num">2</div>
+        <div class="ex-title">Señala el predicado</div>
+        <div class="ex-pts">1 punto</div>
+      </div>
+      <div class="ex-body">
+        <p class="instr">Haz clic en la palabra o palabras que forman el <b>predicado</b> de cada oración.</p>
+        <div class="hintbox"><b>Pista:</b> el predicado es lo que se dice del sujeto y casi siempre contiene el <b>verbo</b> (la acción).</div>
+        <div id="ex2"></div>
+        <div class="fb" id="cnt2"></div>
+      </div>
+    </div>
+
+    <!-- EJERCICIO 3 -->
+    <div class="ex">
+      <div class="ex-head">
+        <div class="ex-num">3</div>
+        <div class="ex-title">Sujeto, predicado y verbo</div>
+        <div class="ex-pts">1.5 puntos</div>
+      </div>
+      <div class="ex-body">
+        <p class="instr">Pregunta <b>¿Quién? ¿Quiénes? ¿Qué?</b> Haz clic en el <b>sujeto</b> y elige el <b>verbo</b> principal. El resto es el predicado.</p>
+        <div id="ex3"></div>
+        <div class="fb" id="cnt3"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-grade" onclick="calificar()">✓ Calificar mi tarea</button>
+      <button class="btn btn-png" id="btnPng" onclick="descargarPNG()">⬇ Descargar reporte PNG</button>
+      <button class="btn btn-reset" onclick="reiniciar()">↺ Limpiar</button>
+    </div>
+
+    <div class="result" id="result">
+      <div class="result-top">
+        <div>
+          <div class="score-big" id="scoreBig">0.00 <small>/ 4 pts</small></div>
+          <div class="score-pct" id="scorePct">0% de aciertos</div>
+        </div>
+        <div style="text-align:right; font-size:13px; opacity:.92">Revisa lo marcado en rojo,<br>corrige y vuelve a calificar.</div>
+      </div>
+      <div class="result-body">
+        <div class="brk" id="brk"></div>
+        <div class="logro" id="logro"></div>
+      </div>
+    </div>
+
+    <div class="note">Captura la pantalla del punteo o usa el botón <b>“Descargar reporte PNG”</b> para guardar tu reporte.</div>
+    <div class="signature">Coordinación Académica · <b>Susy Ramírez</b> — Colegio Escolaris</div>
+  </div>
+</div>
+
+<!-- Reporte PNG -->
+<div id="report">
+  <div class="r-head">
+    <div class="r-brand">ESCOL<b>A</b>RIS</div>
+    <div class="r-title">REPORTE DE TAREA <span>·</span> SUJETO Y PREDICADO</div>
+  </div>
+  <div class="r-info">
+    <div><b>Estudiante:</b> <span id="rNombre">—</span></div>
+    <div><b>Fecha:</b> <span id="rFecha">—</span></div>
+  </div>
+  <div class="r-score">
+    <div class="big" id="rScore">0.00<small> / 4 pts</small></div>
+    <div class="pct" id="rPct">0% de aciertos</div>
+  </div>
+  <table>
+    <thead><tr><th>Ejercicio</th><th>Aciertos</th><th>Puntos</th></tr></thead>
+    <tbody id="rTable"></tbody>
+  </table>
+  <div class="r-logro" id="rLogro"></div>
+  <div class="r-sign">Coordinación Académica · <b>Susy Ramírez</b> — Colegio Escolaris</div>
+</div>
+
+<script>
+/* ===================== DATOS / CLAVES ===================== */
+const EX1 = [
+  {toks:['El','Perú','tiene','muchos','animales.'], subj:[0,1]},
+  {toks:['Todavía','no','llega','Enrique.'], subj:[3]},
+  {toks:['En','la','escuela','estudian','los','niños.'], subj:[4,5]},
+  {toks:['Conoces','tú','el','mármol.'], subj:[1]},
+  {toks:['Los','incas','usaron','el','cobre.'], subj:[0,1]},
+  {toks:['En','la','costa','abundan','los','desiertos.'], subj:[4,5]},
+  {toks:['Grande','fue','la','extensión','del','Imperio','de','los','Incas.'], subj:[2,3,4,5,6,7,8]},
+  {toks:['La','época','preincaica','es','la','más','antigua.'], subj:[0,1,2]}
+];
+
+const EX2 = [
+  {toks:['El','necio','falla','porque','juzga','fácil','lo','que','no','lo','es.'], subj:[0,1]},
+  {toks:['El','sabio','cree','difícil','lo','que','es','fácil.'], subj:[0,1]},
+  {toks:['Los','inteligentes','deliberan','antes','de','decidir.'], subj:[0,1]},
+  {toks:['Los','necios','deciden','apresuradamente','sin','deliberar.'], subj:[0,1]},
+  {toks:['Cambiar','de','opinión','es','de','sabios.'], subj:[0,1,2]}
+];
+
+const EX3 = [
+  {toks:['El','hombre','es','el','arquitecto','de','su','destino.'], subj:[0,1], verb:2},
+  {toks:['El','que','nunca','falla','es','el','que','nunca','hace','nada.'], subj:[0,1,2,3], verb:4},
+  {toks:['Silvio','pinta','un','paisaje.'], subj:[0], verb:1},
+  {toks:['Los','cóndores','vuelan','muy','alto.'], subj:[0,1], verb:2},
+  {toks:['En','el','aire','explotó','el','cohete.'], subj:[4,5], verb:3},
+  {toks:['Causó','pánico','el','cometa.'], subj:[2,3], verb:0},
+  {toks:['Salta','el','mono','en','los','árboles.'], subj:[1,2], verb:0}
+];
+
+const SEL = {'1':{}, '2':{}, '3':{}};
+const cleanW = s => s.replace(/[.,;:]$/,'');
+
+/* ===================== RENDER ===================== */
+function renderSentences(containerId, key, data, opts){
+  const cont = document.getElementById(containerId);
+  data.forEach((it,i)=>{
+    const sent = document.createElement('div'); sent.className='sent'; sent.id='s_'+key+'_'+i;
+    const letter = 'abcdefghij'[i];
+    const chips = it.toks.map((t,j)=>`<span class="chip" id="chip_${key}_${i}_${j}" onclick="toggleWord('${key}',${i},${j})">${t}</span>`).join('');
+    let verbSel = '';
+    if(opts.hasVerb){
+      const o = it.toks.map((t,j)=>`<option value="${j}">${cleanW(t)}</option>`).join('');
+      verbSel = `<div class="vrow"><span class="vlbl">Verbo principal: </span>
+        <select id="verb_${key}_${i}"><option value="">— elige —</option>${o}</select></div>`;
+    }
+    sent.innerHTML = `<div><span class="sletter">${letter})</span>${chips}</div>${verbSel}<div class="sfb" id="fb_${key}_${i}"></div>`;
+    cont.appendChild(sent);
+  });
+}
+
+function toggleWord(key,i,j){
+  if(!SEL[key][i]) SEL[key][i]=new Set();
+  const s = SEL[key][i];
+  if(s.has(j)) s.delete(j); else s.add(j);
+  const chip = document.getElementById('chip_'+key+'_'+i+'_'+j);
+  chip.classList.remove('cgood','cbad','cmiss','cverb');
+  chip.classList.toggle('sel', s.has(j));
+}
+
+function render(){
+  renderSentences('ex1','1',EX1,{});
+  renderSentences('ex2','2',EX2,{target:'pred'});
+  renderSentences('ex3','3',EX3,{showPred:true, hasVerb:true});
+}
+
+/* ===================== CALIFICACIÓN ===================== */
+function gradeSet(key, data, opts){
+  let correct = 0;
+  data.forEach((it,i)=>{
+    const sel = SEL[key][i] || new Set();
+    // conjunto correcto según el objetivo (sujeto o predicado)
+    let targetIdx;
+    if(opts.target==='pred'){
+      targetIdx = it.toks.map((t,j)=>j).filter(j=>!it.subj.includes(j));
+    } else {
+      targetIdx = it.subj.slice();
+    }
+    const cset = new Set(targetIdx);
+    const targetOk = sel.size===cset.size && [...cset].every(x=>sel.has(x));
+    // colorear palabras
+    it.toks.forEach((t,j)=>{
+      const chip = document.getElementById('chip_'+key+'_'+i+'_'+j);
+      chip.classList.remove('cgood','cbad','cmiss','cverb');
+      if(sel.has(j) && cset.has(j)) chip.classList.add('cgood');
+      else if(sel.has(j) && !cset.has(j)) chip.classList.add('cbad');
+      else if(!sel.has(j) && cset.has(j)) chip.classList.add('cmiss');
+    });
+    let verbOk = true;
+    if(opts.hasVerb){
+      const v = document.getElementById('verb_'+key+'_'+i).value;
+      verbOk = (v!=='' && parseInt(v)===it.verb);
+      document.getElementById('chip_'+key+'_'+i+'_'+it.verb).classList.add('cverb');
+    }
+    if(targetOk) correct++;
+    if(opts.hasVerb && verbOk) correct++;
+    // feedback
+    const subjText = it.subj.map(j=>it.toks[j]).join(' ');
+    const predText = it.toks.filter((t,j)=>!it.subj.includes(j)).join(' ');
+    const allOk = targetOk && verbOk;
+    const sent = document.getElementById('s_'+key+'_'+i);
+    const fb = document.getElementById('fb_'+key+'_'+i);
+    sent.classList.remove('ok','bad'); sent.classList.add(allOk?'ok':'bad');
+    fb.className = 'sfb '+(allOk?'ok':'bad');
+    let txt;
+    if(opts.target==='pred'){
+      txt = (allOk?'✓ ':'✗ ')+'Predicado: '+predText+' | Sujeto: '+cleanW(subjText);
+    } else {
+      txt = (allOk?'✓ ':'✗ ')+'Sujeto: '+cleanW(subjText);
+      if(opts.showPred) txt += ' | Predicado: '+predText;
+      if(opts.hasVerb) txt += ' | Verbo: '+cleanW(it.toks[it.verb]);
+    }
+    fb.textContent = txt;
+  });
+  return correct;
+}
+
+function calificar(){
+  const c1 = gradeSet('1',EX1,{});                          // máx 8
+  const c2 = gradeSet('2',EX2,{target:'pred'});             // máx 5
+  const c3 = gradeSet('3',EX3,{showPred:true,hasVerb:true});// máx 14
+
+  document.getElementById('cnt1').className='fb '+(c1===8?'ok':'bad');
+  document.getElementById('cnt1').textContent=`${c1} de 8 sujetos correctos`+(c1<8?' · Revisa lo marcado en rojo.':' · ¡Excelente!');
+  document.getElementById('cnt2').className='fb '+(c2===5?'ok':'bad');
+  document.getElementById('cnt2').textContent=`${c2} de 5 predicados correctos`+(c2<5?' · Revisa lo marcado en rojo.':' · ¡Excelente!');
+  document.getElementById('cnt3').className='fb '+(c3===14?'ok':'bad');
+  document.getElementById('cnt3').textContent=`${c3} de 14 respuestas (sujeto + verbo)`+(c3<14?' · Revisa lo marcado en rojo.':' · ¡Excelente!');
+
+  // Puntaje: Ej1=1.5, Ej2=1.0, Ej3=1.5
+  const p1=(c1/8)*1.5, p2=(c2/5)*1.0, p3=(c3/14)*1.5;
+  const total=+(p1+p2+p3).toFixed(2);
+  const totalCorr=c1+c2+c3, totalItems=27;
+  const pct=Math.round(totalCorr/totalItems*100);
+
+  document.getElementById('scoreBig').innerHTML=`${total.toFixed(2)} <small>/ 4 pts</small>`;
+  document.getElementById('scorePct').textContent=`${pct}% de aciertos (${totalCorr}/${totalItems})`;
+
+  const brk=[
+    {n:'Ej. 1 · Sujeto',c:c1,t:8,p:p1},
+    {n:'Ej. 2 · Predicado',c:c2,t:5,p:p2},
+    {n:'Ej. 3 · Sujeto + verbo',c:c3,t:14,p:p3}
+  ];
+  document.getElementById('brk').innerHTML=brk.map(b=>
+    `<div class="brk-card"><div class="s">${b.n}</div><div class="n">${b.c}/${b.t}</div><div class="v">${b.p.toFixed(2)} pt</div></div>`
+  ).join('');
+
+  const logro=document.getElementById('logro');
+  let msg,col,bg;
+  if(total>=3.6){msg='¡Excelente trabajo! Identificas muy bien sujeto y predicado.'; col='#1b5e20'; bg='#e8f5e9';}
+  else if(total>=2.6){msg='¡Buen trabajo! Repasa los puntos en rojo.'; col='#8a5a00'; bg='#fff7e6';}
+  else if(total>=1.6){msg='Vas por buen camino. Corrige y vuelve a intentar.'; col='#9c4221'; bg='#fbe9e0';}
+  else {msg='Repasa el tema y corrige lo marcado en rojo.'; col='#b3261e'; bg='#fdecea';}
+  logro.textContent=msg; logro.style.color=col; logro.style.background=bg;
+
+  document.getElementById('result').style.display='block';
+  document.getElementById('btnPng').style.display='inline-block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'center'});
+
+  window._rep={total,pct,totalCorr,totalItems,brk,msg,col,bg};
+}
+
+/* ===================== REPORTE PNG ===================== */
+function descargarPNG(){
+  const nombre=document.getElementById('nombre').value.trim();
+  if(!nombre){ alert('Escribe tu nombre antes de descargar el reporte.'); document.getElementById('nombre').focus(); return; }
+  if(!window._rep){ alert('Primero califica la tarea.'); return; }
+  const r=window._rep;
+  const fecha=new Date().toLocaleDateString('es-GT',{day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('rNombre').textContent=nombre;
+  document.getElementById('rFecha').textContent=fecha;
+  document.getElementById('rScore').innerHTML=`${r.total.toFixed(2)}<small> / 4 pts</small>`;
+  document.getElementById('rPct').textContent=`${r.pct}% de aciertos (${r.totalCorr}/${r.totalItems})`;
+  document.getElementById('rTable').innerHTML=r.brk.map(b=>
+    `<tr><td>${b.n}</td><td>${b.c} de ${b.t}</td><td>${b.p.toFixed(2)}</td></tr>`
+  ).join('');
+  const rl=document.getElementById('rLogro');
+  rl.textContent=r.msg; rl.style.color=r.col; rl.style.background=r.bg;
+  html2canvas(document.getElementById('report'),{scale:2,backgroundColor:'#ffffff'}).then(canvas=>{
+    const link=document.createElement('a');
+    link.download=`Reporte_Sujeto_Predicado_${nombre.replace(/\s+/g,'_')}.png`;
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+function reiniciar(){ if(confirm('¿Limpiar todas las respuestas?')) location.reload(); }
+
+render();
+</script>
+</body>
+</html>
